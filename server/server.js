@@ -94,18 +94,52 @@ function findYtdlp() {
   });
 }
 
-function runYtdlpJson(url) {
+function shortErr(s) {
+  return String(s || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+}
+
+function runYtdlpJson(url, extraArgs = []) {
   return new Promise((resolve, reject) => {
-    let out = '';
-    const child = spawn('yt-dlp', ['-J', '--no-playlist', '--no-warnings', '--no-check-certificates', url], { timeout: 60_000 });
+    let out = '', err = '';
+    const child = spawn('yt-dlp', ['-J', '--no-playlist', '--no-warnings', '--no-check-certificates', ...extraArgs, url], { timeout: 60_000 });
     child.stdout.on('data', (d) => { out += d; if (out.length > MAX_INFO_BYTES) child.kill(); });
-    child.stderr.on('data', () => {});
+    child.stderr.on('data', (d) => { err += d; if (err.length > 4096) err = err.slice(-4096); });
     child.on('error', (e) => reject(Object.assign(new Error('yt-dlp is not installed on the server. Install it, or use a direct video link.'), { status: 503, cause: e })));
     child.on('close', (code) => {
-      if (code !== 0 || !out.trim()) return reject(Object.assign(new Error('Could not read that video. It may be private, age-restricted, or the site is not supported.'), { status: 422 }));
+      if (code !== 0 || !out.trim()) {
+        const reason = shortErr(err);
+        const msg = reason
+          ? `Could not read that video (${reason}).`
+          : 'Could not read that video. It may be private, age-restricted, or the site is not supported.';
+        return reject(Object.assign(new Error(msg), { status: 422, detail: reason }));
+      }
       try { resolve(JSON.parse(out)); } catch { reject(Object.assign(new Error('Could not parse video info.'), { status: 422 })); }
     });
   });
+}
+
+// YouTube often blocks datacenter IPs (like Render's) for its default web
+// player ("Sign in to confirm you're not a bot"). The Android / iOS / TV
+// clients use different player APIs and usually still work, so try them
+// in order before giving up.
+const YT_CLIENTS = [
+  [],
+  ['--extractor-args', 'youtube:player_client=android'],
+  ['--extractor-args', 'youtube:player_client=ios'],
+  ['--extractor-args', 'youtube:player_client=tv_embedded'],
+];
+const isYouTube = (url) => /(youtube\.com|youtu\.be)/i.test(url);
+
+async function probeVideo(url) {
+  const clients = isYouTube(url) ? YT_CLIENTS : [[]];
+  let lastErr = null;
+  for (const clientArgs of clients) {
+    try {
+      const info = await runYtdlpJson(url, clientArgs);
+      return { info, clientArgs };
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr;
 }
 
 function pickFormats(info) {
@@ -160,7 +194,7 @@ app.post('/api/info', async (req, res) => {
     if (!(await findYtdlp())) {
       return res.status(503).json({ error: 'yt-dlp is not installed on this server, so platform links (YouTube, Facebook…) cannot be read yet. Install yt-dlp and restart the server — direct .mp4 links still work.' });
     }
-    const info = await runYtdlpJson(url);
+    const { info } = await probeVideo(url);
     res.json({
       title: info.title || 'Video', url,
       duration: info.duration || 0, uploader: info.uploader || info.channel || '',
@@ -185,21 +219,50 @@ app.get('/api/download', async (req, res) => {
     }
     if (!(await findYtdlp())) return res.status(503).json({ error: 'yt-dlp is not installed on this server.' });
 
-    // Get a clean title first so the saved file has a good name.
-    let title = 'video';
-    try { title = (await runYtdlpJson(url)).title || title; } catch { /* keep default */ }
+    // Probe first (with YouTube client fallbacks) so the saved file has a
+    // good name and we stream with a client YouTube actually accepts.
+    let title = 'video', clientArgs = [];
+    try { const p = await probeVideo(url); title = p.info.title || title; clientArgs = p.clientArgs; } catch { /* keep default; the stream below reports the error */ }
 
-    const args = audioOnly
-      ? ['-x', '--audio-format', 'mp3', '--audio-quality', '0', '-o', '-', url]
-      : ['-f', `${formatId}+bestaudio/best`, '--merge-output-format', 'mp4', '-o', '-', url];
-    const child = spawn('yt-dlp', [...args, '--no-playlist', '--no-warnings', '--no-check-certificates'], { timeout: DOWNLOAD_TIMEOUT_MS });
-    const filename = safeFilename(title, audioOnly ? 'mp3' : 'mp4');
+    // NOTE: merged video streams to stdout (a non-seekable pipe), so MP4
+    // is impossible — ffmpeg would silently emit MPEG-TS instead. MKV is
+    // streamable and plays in VLC/Chrome, so merge to MKV.
+    // Audio is the same story: yt-dlp won't convert to MP3 on stdout, it
+    // just streams the raw WebM — so pipe bestaudio through ffmpeg.
+    const filename = safeFilename(title, audioOnly ? 'mp3' : 'mkv');
     res.setHeader('Content-Disposition', `attachment; filename="${filename.replace(/"/g, '')}"`);
-    res.setHeader('Content-Type', audioOnly ? 'audio/mpeg' : 'video/mp4');
-    req.on('close', () => { if (!res.writableEnded) child.kill('SIGKILL'); });
-    child.stdout.pipe(res);
-    child.stderr.on('data', () => {});
-    child.on('error', () => { if (!res.headersSent) res.status(503).json({ error: 'yt-dlp failed to start.' }); else res.end(); });
+    res.setHeader('Content-Type', audioOnly ? 'audio/mpeg' : 'video/x-matroska');
+    let sent = 0;
+    const fail = (msg, status = 502) => {
+      if (sent === 0 && !res.headersSent) res.status(status).json({ error: msg });
+      else if (!res.writableEnded) res.end();
+    };
+    const killAll = (procs) => { for (const p of procs) { try { p.kill('SIGKILL'); } catch {} } };
+    if (audioOnly) {
+      const ytdlp = spawn('yt-dlp', ['-f', 'bestaudio', ...clientArgs, '--no-playlist', '--no-warnings', '--no-check-certificates', '-o', '-', url], { timeout: DOWNLOAD_TIMEOUT_MS });
+      const ff = spawn('ffmpeg', ['-v', 'error', '-i', 'pipe:0', '-vn', '-c:a', 'libmp3lame', '-q:a', '2', '-f', 'mp3', 'pipe:1'], { timeout: DOWNLOAD_TIMEOUT_MS });
+      ytdlp.stdout.pipe(ff.stdin);
+      ytdlp.stderr.on('data', () => {});
+      ff.stderr.on('data', () => {});
+      req.on('close', () => { if (!res.writableEnded) killAll([ytdlp, ff]); });
+      ff.stdout.on('data', (d) => { sent += d.length; });
+      ff.stdout.pipe(res);
+      ff.on('close', (code) => { if (code !== 0) fail('The site blocked this download. Try again in a minute, or try a different video.'); else if (!res.writableEnded) res.end(); });
+      ff.on('error', () => fail('Audio conversion failed to start.', 503));
+      ytdlp.on('error', () => fail('yt-dlp failed to start.', 503));
+    } else {
+      const args = ['-f', `${formatId}+bestaudio/best`, '--merge-output-format', 'mkv', '-o', '-', url];
+      const child = spawn('yt-dlp', [...args, ...clientArgs, '--no-playlist', '--no-warnings', '--no-check-certificates'], { timeout: DOWNLOAD_TIMEOUT_MS });
+      req.on('close', () => { if (!res.writableEnded) child.kill('SIGKILL'); });
+      child.stdout.on('data', (d) => { sent += d.length; });
+      child.stdout.pipe(res);
+      child.stderr.on('data', () => {});
+      child.on('close', (code) => {
+        if (code !== 0) fail('The site blocked this download. Try again in a minute, or try a different video.');
+        else if (!res.writableEnded) res.end();
+      });
+      child.on('error', () => fail('yt-dlp failed to start.', 503));
+    }
   } catch (e) {
     if (!res.headersSent) res.status(e.status || 500).json({ error: e.message || 'Download failed.' });
     else res.end();
