@@ -20,7 +20,8 @@ IDM-style video downloader for Chrome (Manifest V3).
 ## Server
 
 Platform links need the server in `../server/` (Node.js + yt-dlp).
-Set its URL in the extension **Options** page — default `http://localhost:3000`.
+The extension defaults to the live server at `https://vidio-dwn.onrender.com`;
+change it in the extension **Options** page if you run your own server.
 
 ## Privacy
 

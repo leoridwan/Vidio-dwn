@@ -49,12 +49,12 @@ document.getElementById('fetch').addEventListener('click', async () => {
   const url = urlInput.value.trim();
   if (!url) return;
   if (DIRECT_RE.test(url)) { chrome.runtime.sendMessage({ type: 'download-direct', url }); return; }
-  const { serverUrl } = await chrome.storage.sync.get({ serverUrl: 'http://localhost:3000' });
+  const { serverUrl } = await chrome.storage.sync.get({ serverUrl: 'https://vidio-dwn.onrender.com' });
   chrome.tabs.create({ url: `${serverUrl.replace(/\/+$/, '')}/?url=${encodeURIComponent(url)}` });
 });
 
 document.getElementById('openWeb').addEventListener('click', async () => {
-  const { serverUrl } = await chrome.storage.sync.get({ serverUrl: 'http://localhost:3000' });
+  const { serverUrl } = await chrome.storage.sync.get({ serverUrl: 'https://vidio-dwn.onrender.com' });
   chrome.tabs.create({ url: serverUrl.replace(/\/+$/, '') });
 });
 document.getElementById('openOptions').addEventListener('click', () => chrome.runtime.openOptionsPage());

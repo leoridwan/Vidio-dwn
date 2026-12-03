@@ -1,5 +1,6 @@
 /* Vidio-dwn web app — no build step, plain JS.
- * Talks to your own server (default http://localhost:3000).
+ * Talks to your own server. When served from a host (e.g. Render) it
+ * defaults to that same origin; locally it defaults to localhost:3000.
  * Direct .mp4/.webm links download in-browser even without a server. */
 'use strict';
 
@@ -16,7 +17,8 @@ let current = null; // { url, title, formats, direct }
 let aborter = null;
 
 $('siteChips').innerHTML = SITES.map((s) => `<span class="chip">${s}</span>`).join('');
-serverInput.value = localStorage.getItem('vidio-server') || 'http://localhost:3000';
+serverInput.value = localStorage.getItem('vidio-server') ||
+  (location.hostname === 'localhost' || location.hostname === '127.0.0.1' ? 'http://localhost:3000' : location.origin);
 serverInput.addEventListener('change', () => {
   localStorage.setItem('vidio-server', serverInput.value.trim());
   checkServer();

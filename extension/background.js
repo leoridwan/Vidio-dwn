@@ -34,7 +34,7 @@ async function downloadDirect(url) {
 }
 
 async function downloadViaServer(url) {
-  const { serverUrl } = await chrome.storage.sync.get({ serverUrl: 'http://localhost:3000' });
+  const { serverUrl } = await chrome.storage.sync.get({ serverUrl: 'https://vidio-dwn.onrender.com' });
   chrome.tabs.create({ url: `${String(serverUrl).replace(/\/+$/, '')}/?url=${encodeURIComponent(url)}` });
 }
 
