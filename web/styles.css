@@ -1,0 +1,56 @@
+:root{--bg:#0f1020;--card:#1a1c33;--card2:#232544;--text:#f2f3ff;--muted:#a7a9c4;--accent:#6366f1;--accent2:#a855f7;--green:#22c55e;--red:#ef4444;--radius:14px}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 400px at 20% -10%,#312e81 0,transparent 60%),var(--bg);color:var(--text);min-height:100vh}
+a{color:#a5b4fc}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 24px;max-width:1020px;margin:0 auto}
+.brand{display:flex;gap:12px;align-items:center}
+.brand strong{font-size:22px;display:block;line-height:1.1}
+.brand small{color:var(--muted)}
+.logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-size:24px}
+.server-box{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.server-box input{background:var(--card);border:1px solid #34365a;color:var(--text);border-radius:8px;padding:7px 10px;width:210px}
+.status{font-size:18px;color:#666}
+.status.ok{color:var(--green)} .status.bad{color:var(--red)}
+main{max-width:1020px;margin:0 auto;padding:8px 24px 40px}
+.hero{text-align:center;padding:32px 0 8px}
+.hero h1{font-size:clamp(30px,5vw,52px);line-height:1.05;margin:0 0 12px}
+.hero h1 span{background:linear-gradient(90deg,#818cf8,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);margin:0 0 24px}
+.url-box{display:flex;gap:8px;max-width:760px;margin:0 auto;flex-wrap:wrap}
+.url-box input{flex:1;min-width:240px;padding:15px 16px;border-radius:var(--radius);border:1px solid #34365a;background:var(--card);color:var(--text);font-size:16px}
+.url-box input:focus{outline:2px solid var(--accent);border-color:transparent}
+button{cursor:pointer;border:0;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:600}
+.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.primary:disabled{opacity:.6;cursor:wait}
+.ghost{background:var(--card2);color:var(--text);border:1px solid #34365a}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:20px 0 8px}
+.chip{background:var(--card);border:1px solid #34365a;border-radius:999px;padding:6px 12px;font-size:13px;color:var(--muted)}
+.note{font-size:13px}
+.hidden{display:none!important}
+.result{margin-top:28px;background:var(--card);border:1px solid #34365a;border-radius:var(--radius);padding:20px}
+.video-card{display:flex;gap:16px;flex-wrap:wrap}
+.video-card img{width:320px;max-width:100%;border-radius:10px;background:#000;aspect-ratio:16/9;object-fit:cover}
+.video-meta{flex:1;min-width:240px}
+.video-meta h2{margin:0 0 8px;font-size:20px;line-height:1.3}
+.video-meta p{color:var(--muted);margin:0 0 14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.formats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.format{background:var(--card2);border:1px solid #34365a;border-radius:10px;padding:12px;text-align:left;color:var(--text)}
+.format:hover{border-color:var(--accent)}
+.format strong{display:block;font-size:17px}
+.format span{font-size:12px;color:var(--muted)}
+.progress-wrap{margin-top:20px;background:var(--card);border:1px solid #34365a;border-radius:var(--radius);padding:16px 20px}
+.progress-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.progress{height:12px;background:#0b0c1a;border-radius:999px;overflow:hidden;margin:12px 0 8px}
+.progress div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s}
+.progress-foot{display:flex;justify-content:space-between;align-items:center}
+.history{margin-top:32px}
+.history-head{display:flex;justify-content:space-between;align-items:center}
+.history ul{list-style:none;padding:0;margin:12px 0}
+.history li{background:var(--card);border:1px solid #34365a;border-radius:10px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.history li small{color:var(--muted)}
+.muted{color:var(--muted)}
+.how{margin-top:36px;color:var(--muted);line-height:1.6}
+.how h3{color:var(--text)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:24px}
+@media(max-width:640px){.server-box input{width:150px}.video-card img{width:100%}}

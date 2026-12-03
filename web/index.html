@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vidio-dwn — Download Any Video Like IDM</title>
+<meta name="description" content="Vidio-dwn: paste any video link and download it in the quality you want. Works like Internet Download Manager, plus a Chrome extension that grabs videos from any page.">
+<link rel="icon" href="../extension/icons/icon48.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">⬇</span><div><strong>Vidio-dwn</strong><small>IDM-style video downloader</small></div></div>
+  <div class="server-box">
+    <label for="serverUrl">Server</label>
+    <input id="serverUrl" value="http://localhost:3000" spellcheck="false" title="Your Vidio-dwn server — needed for YouTube, Facebook, Instagram… Direct .mp4 links work without it.">
+    <button id="serverCheck" class="ghost" type="button">Check</button>
+    <span id="serverStatus" class="status" title="Server status">●</span>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Download any video.<br><span>Like IDM, in your browser.</span></h1>
+    <p>Paste a link, pick a quality, download. No sign-up, no ads, no watermarks.</p>
+
+    <form id="dlForm" class="url-box">
+      <input id="urlInput" type="url" placeholder="Paste a video link — YouTube, Facebook, Instagram, TikTok, X, Vimeo…" autocomplete="off" spellcheck="false" required>
+      <button id="pasteBtn" class="ghost" type="button" title="Paste from clipboard">📋 Paste</button>
+      <button class="primary" type="submit">Fetch video →</button>
+    </form>
+
+    <div class="chips" id="siteChips"></div>
+    <p class="note">Only download videos you have the right to download — your own, public-domain or Creative Commons videos. <a href="https://github.com/leoridwan/Vidio-dwn">GitHub</a></p>
+  </section>
+
+  <section id="result" class="result hidden" aria-live="polite">
+    <div class="video-card">
+      <img id="thumb" alt="" referrerpolicy="no-referrer">
+      <div class="video-meta">
+        <h2 id="vTitle"></h2>
+        <p id="vSub"></p>
+        <div class="actions">
+          <button id="audioBtn" class="ghost" type="button">🎵 MP3 audio only</button>
+          <button id="clearBtn" class="ghost" type="button">Clear</button>
+        </div>
+      </div>
+    </div>
+    <h3>Choose quality</h3>
+    <div id="formats" class="formats"></div>
+  </section>
+
+  <section id="progressWrap" class="progress-wrap hidden" aria-live="polite">
+    <div class="progress-head"><strong id="progressTitle">Downloading…</strong><span id="progressStats"></span></div>
+    <div class="progress"><div id="progressBar"></div></div>
+    <div class="progress-foot"><span id="progressPct">0%</span><button id="cancelBtn" class="ghost" type="button">Cancel</button></div>
+  </section>
+
+  <section class="history">
+    <div class="history-head"><h3>Download history</h3><button id="clearHistory" class="ghost" type="button">Clear all</button></div>
+    <ul id="historyList"></ul>
+    <p id="historyEmpty" class="muted">Nothing downloaded yet — your downloads will show up here.</p>
+  </section>
+
+  <section class="how">
+    <h3>How it works</h3>
+    <ol>
+      <li><strong>Paste a link</strong> — the server reads the video (title, qualities) with yt-dlp.</li>
+      <li><strong>Pick a quality</strong> — 4K down to 360p, or MP3 audio.</li>
+      <li><strong>Download</strong> — streamed straight to your device, with live speed &amp; ETA.</li>
+    </ol>
+    <h3>Chrome extension</h3>
+    <p>Install the extension from the <code>extension/</code> folder (Developer mode → Load unpacked) and a ⬇ button appears on every video on any page — download without even copying the link.</p>
+  </section>
+</main>
+
+<footer>Made with ♥ — Vidio-dwn · MIT · <a href="https://github.com/leoridwan/Vidio-dwn">github.com/leoridwan/Vidio-dwn</a></footer>
+<script src="app.js"></script>
+</body>
+</html>

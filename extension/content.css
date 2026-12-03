@@ -1,0 +1,2 @@
+.vidio-dwn-btn{position:absolute!important;top:10px;right:10px;z-index:2147483647!important;background:linear-gradient(135deg,#6366f1,#a855f7)!important;color:#fff!important;border:0!important;border-radius:8px!important;padding:7px 12px!important;font:600 13px system-ui,sans-serif!important;cursor:pointer!important;opacity:0;transition:opacity .15s;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+video:hover+.vidio-dwn-btn,.vidio-dwn-btn:hover{opacity:1}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><style>
+body{width:340px;margin:0;font-family:system-ui,sans-serif;background:#0f1020;color:#f2f3ff;padding:14px}
+h1{font-size:17px;margin:0 0 4px}.sub{color:#a7a9c4;font-size:12px;margin:0 0 12px}
+input{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #34365a;background:#1a1c33;color:#fff;font-size:13px}
+.row{display:flex;gap:6px;margin:8px 0 12px}
+button{cursor:pointer;border:0;border-radius:8px;padding:8px 12px;font-weight:600;background:#6366f1;color:#fff;font-size:13px}
+button.ghost{background:#232544;color:#fff;border:1px solid #34365a}
+.video{background:#1a1c33;border:1px solid #34365a;border-radius:10px;padding:10px;margin-bottom:8px}
+.video b{display:block;font-size:13px;margin-bottom:4px;word-break:break-word}
+.video small{color:#a7a9c4}
+.video .dl{margin-top:8px}
+.muted{color:#a7a9c4;font-size:13px}
+a{color:#a5b4fc}
+</style></head>
+<body>
+<h1>⬇ Vidio-dwn</h1>
+<p class="sub">Videos on this page — click Download, or paste any link below.</p>
+<div id="list"><p class="muted">Scanning this page for videos…</p></div>
+<input id="url" type="url" placeholder="Paste a video link (YouTube, Facebook…)">
+<div class="row">
+  <button id="fetch">Fetch &amp; download</button>
+  <button id="openWeb" class="ghost">Open web app</button>
+  <button id="openOptions" class="ghost">Options</button>
+</div>
+<p class="muted">Direct videos download straight away. Platform links go through your Vidio-dwn server (set it in Options). Only download videos you have the right to download.</p>
+<script src="popup.js"></script>
+</body>
+</html>

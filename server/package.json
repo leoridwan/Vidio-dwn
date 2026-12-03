@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.19.2"},"description":"Vidio-dwn server — IDM-style video download backend (yt-dlp + Express)","engines":{"node":">=18"},"main":"server.js","name":"vidio-dwn-server","scripts":{"dev":"node --watch server.js","start":"node server.js"},"type":"commonjs","version":"1.0.0"}
